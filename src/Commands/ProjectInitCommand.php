@@ -130,6 +130,7 @@ class ProjectInitCommand extends Command
 
         $this->injectSsoRoute();
         $this->injectKeycloakConfig();
+        $this->injectTrustProxies();
         $this->newLine();
         $this->ensureEnvFileExists();
         $this->newLine();
@@ -529,6 +530,45 @@ PHP;
         } else {
             $this->warn('Could not find suitable location in config/services.php, please add manually');
         }
+    }
+
+    private function injectTrustProxies(): void
+    {
+        $file = base_path('bootstrap/app.php');
+
+        if (! file_exists($file)) {
+            $this->warn('bootstrap/app.php not found, skipping trusted proxies');
+
+            return;
+        }
+
+        $contents = file_get_contents($file);
+
+        if (str_contains($contents, 'trustProxies')) {
+            $this->line('  Trusted proxies already set in bootstrap/app.php');
+
+            return;
+        }
+
+        // The app runs behind traefik, so Laravel has to trust the proxy's
+        // X-Forwarded-* headers to build https:// links.
+        $newContents = preg_replace(
+            '/(->withMiddleware\(function \(Middleware \$middleware\)(?::\s*void)?\s*\{)(\s*\/\/)?/',
+            "$1\n        \$middleware->trustProxies(at: '*');",
+            $contents,
+            1,
+            $count
+        );
+
+        if ($newContents === null || $count === 0) {
+            $this->warn('Could not find withMiddleware in bootstrap/app.php, please add manually:');
+            $this->line("  \$middleware->trustProxies(at: '*');");
+
+            return;
+        }
+
+        $this->writeFile($file, $newContents);
+        $this->info('Set trusted proxies in bootstrap/app.php');
     }
 
     private function ensureEnvFileExists(): void
