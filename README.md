@@ -12,6 +12,7 @@ A Composer package that bootstraps Laravel projects with Flux UI, Keycloak SSO, 
 - Injects config into `routes/web.php` and `config/services.php`
 - Registers `SSOServiceProvider` in `bootstrap/providers.php`
 - Sets up environment variables
+- **Important**: Globally trusts any proxy forwarding traffic to the applications (this suits our particular setup - but if not yours make sure to edit bootstrap/app.php afterwards)
 
 ## Requirements
 
