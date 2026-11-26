@@ -133,11 +133,11 @@ Also - sometimes just adding a call to `dump()` or `dd()` can help you understan
 
 Simplicity and readability of the code.  If you read the code and you can't imagine saying it out loud - then we consider it bad code.
 
-### Use of lando
+### Use of bothy
 
-We use lando for local development - but we also have functional local development environments.  You can run laravel/artisan commands directly without using lando.  
+We use `bothy` for local development - but we also have functional local development environments.  You can run laravel/artisan commands directly without using bothy.  
 
-Do not try and run any commands or tools that interact with the database.  Either lando or artisan or boost.  The user will run migrations for you if you ask.  
+Do not try and run any commands or tools that interact with the database (migrations, seeding, etc etc) unless explicitly asked or given explicit permission.  The user will run migrations for you if you ask.  
 
 Note: The local test environment uses an in-memory database via the RefreshDatabase trait.  So there is no need to run migrations or seeders in the test environment.
 
